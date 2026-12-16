@@ -9,6 +9,7 @@ services:
     name: businessos
     runtime: python
     plan: free
+    healthCheckPath: /health/
     buildCommand: "./build.sh"
     startCommand: "gunicorn BusinessSys.wsgi:application"
     envVars:

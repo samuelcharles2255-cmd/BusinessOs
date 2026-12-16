@@ -19,6 +19,14 @@
   </div>
 
   <div class="card" style="padding: 2rem;">
+    {% if is_ephemeral_db %}
+    <div class="alert alert-danger" style="margin-bottom:1.25rem;">
+      <div style="display:flex; align-items:flex-start; gap:0.5rem;">
+        <i data-lucide="alert-triangle" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;"></i>
+        <span><strong>Temporary database active:</strong> <code>DATABASE_URL</code> is not set in Render. Accounts and data will reset when the server sleeps or restarts.</span>
+      </div>
+    </div>
+    {% endif %}
     {% if form.errors %}
     <div class="alert alert-danger" style="margin-bottom:1.25rem;">
       <div style="display:flex; align-items:center; gap:0.5rem;">

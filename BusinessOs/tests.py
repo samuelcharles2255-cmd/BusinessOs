@@ -289,3 +289,28 @@ class LanguageSwitcherTests(TestCase):
         # Verify Swahili language attribute is present in rendered HTML
         self.assertContains(resp, 'lang="sw"')
         self.assertContains(resp, "Biashara OS")
+
+
+class HealthAndDeploymentDiagnosticTests(TestCase):
+    def test_health_endpoint_reports_database_status(self):
+        resp = self.client.get("/health/")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["status"], "ok")
+        self.assertTrue(data["database_connected"])
+        self.assertIn("database_engine", data)
+        self.assertIn("persistent_database", data)
+
+    def test_login_hides_ephemeral_warning_when_persistent(self):
+        resp = self.client.get("/login/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, "Temporary database active")
+
+    def test_login_shows_ephemeral_warning_in_production_sqlite(self):
+        with self.settings(
+            IS_PRODUCTION=True,
+            DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}},
+        ):
+            resp = self.client.get("/login/")
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, "Temporary database active")

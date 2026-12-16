@@ -3,6 +3,7 @@ Context processors for Biashara OS.
 Provides active language context and translation dictionary to all templates.
 """
 import json
+from django.conf import settings
 from django.utils import translation
 from .translations import TRANSLATIONS_SW, translate_text
 
@@ -31,8 +32,12 @@ def biashara_i18n(request):
     else:
         lang = "en"
 
+    db_engine = settings.DATABASES.get("default", {}).get("ENGINE", "")
+    is_ephemeral_db = bool(getattr(settings, "IS_PRODUCTION", False) and "sqlite" in db_engine)
+
     return {
         "current_lang": lang,
         "is_swahili": (lang == "sw"),
         "translations_sw_json": _TRANSLATIONS_SW_JSON if lang == "sw" else "{}",
+        "is_ephemeral_db": is_ephemeral_db,
     }
