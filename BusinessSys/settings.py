@@ -154,7 +154,7 @@ WSGI_APPLICATION = 'BusinessSys.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip().strip("'\"")
 
 if DATABASE_URL:
     DATABASES = {
@@ -168,13 +168,21 @@ else:
     db_host = os.environ.get("DB_HOST", "127.0.0.1")
     if IS_PRODUCTION and db_host in ("127.0.0.1", "localhost"):
         import logging
-        logging.getLogger("django.request").warning(
-            "DATABASE_URL not set in production. Falling back to SQLite db.sqlite3 to avoid connection crash."
+        import sys
+
+        warn_msg = (
+            "WARNING: DATABASE_URL is not set in production. Falling back to ephemeral "
+            "SQLite (db.sqlite3) — users and data will be lost on Render restarts/spin-down."
         )
+        logging.getLogger("django.request").warning(warn_msg)
+        print(warn_msg, file=sys.stderr)
         DATABASES = {
             'default': {
                 'ENGINE': 'django.db.backends.sqlite3',
                 'NAME': BASE_DIR / 'db.sqlite3',
+                'OPTIONS': {
+                    'timeout': 20,
+                },
             }
         }
     else:

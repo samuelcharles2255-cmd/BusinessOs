@@ -8,6 +8,7 @@ services:
   - type: web
     name: businessos
     runtime: python
+    plan: free
     buildCommand: "./build.sh"
     startCommand: "gunicorn BusinessSys.wsgi:application"
     envVars:

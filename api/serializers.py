@@ -49,6 +49,9 @@ class RegisterSerializer(serializers.Serializer):
     business_location = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
     def validate_username(self, value):
+        value = (value or "").strip()
+        if not value:
+            raise serializers.ValidationError("Username is required.")
         if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError("A user with this username already exists.")
         return value
@@ -97,6 +100,9 @@ class AddStaffSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=[("owner", "Owner"), ("seller", "Seller")])
 
     def validate_username(self, value):
+        value = (value or "").strip()
+        if not value:
+            raise serializers.ValidationError("Username is required.")
         if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError("A user with this username already exists.")
         return value
