@@ -1,5 +1,5 @@
-"""
-Django settings for BusinessSys project.
+""" """
+
 """
 import os
 import dj_database_url
@@ -300,6 +300,61 @@ REST_FRAMEWORK = {
 
 # ---------------------------------------------------------------------------
 # Simple JWT
+# ---------------------------------------------------------------------------
+from datetime import timedelta  # noqa: E402
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+# ---------------------------------------------------------------------------
+# CORS — allow Next.js dev server, production domain, and Cloudflare tunnels
+# ---------------------------------------------------------------------------
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+_env_cors = os.environ.get("CORS_ALLOWED_ORIGINS")
+if _env_cors:
+    CORS_ALLOWED_ORIGINS.extend([c.strip() for c in _env_cors.split(",") if c.strip()])
+
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https:\/\/.*\.trycloudflare\.com$",
+    r"^https:\/\/.*\.cloudflare\.com$",
+]
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
+
+# Allow the Next.js origin to send cookies/auth headers
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "dnt",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
+
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+} """
+
+"""
+Django settings for BusinessSys project.
+"""
 # ---------------------------------------------------------------------------
 from datetime import timedelta  # noqa: E402
 

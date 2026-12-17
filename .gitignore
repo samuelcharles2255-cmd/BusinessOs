@@ -96,3 +96,5 @@ celerybeat.pid
 .Trashes
 ehthumbs.db
 Thumbs.db".env" 
+.neon
+node_modules/
